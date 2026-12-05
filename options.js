@@ -109,4 +109,3 @@ export const build = (inputs, randomId) => {
     warnings,
   };
 };
-

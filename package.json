@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "ncc build index.js -o dist --license LICENSE"
+    "build": "ncc build index.js -o dist --license LICENSE && node scripts/trim-dist.js"
   },
   "author": "Riadh Abidi",
   "license": "MIT",
