@@ -61273,24 +61273,24 @@ const SCHEMES = {
 
 const MAX_MESSAGE = 256 * 1024;
 
-function options_int(name, value, fallback, min, max) {
+const options_int = (name, value, fallback, min, max) => {
   if (value === '' || value === undefined) return fallback;
   if (!/^\d+$/.test(value)) throw new Error(`${name} must be a whole number, got "${value}"`);
   const n = Number(value);
   if (n < min || n > max) throw new Error(`${name} must be between ${min} and ${max}, got ${n}`);
   return n;
-}
+};
 
-function bool(name, value, fallback) {
+const bool = (name, value, fallback) => {
   if (value === '' || value === undefined) return fallback;
   const v = value.toLowerCase();
   if (v === 'true') return true;
   if (v === 'false') return false;
   throw new Error(`${name} must be "true" or "false", got "${value}"`);
-}
+};
 
 // in: plain object of the action's inputs (all strings, '' when unset).
-function options_build(inputs, randomId) {
+const options_build = (inputs, randomId) => {
   const scheme = (inputs.protocol || 'mqtt').toLowerCase();
   const kind = SCHEMES[scheme];
   if (!kind) {
@@ -61366,7 +61366,7 @@ function options_build(inputs, randomId) {
     secrets: [password, inputs.key].filter(Boolean),
     warnings,
   };
-}
+};
 
 
 ;// CONCATENATED MODULE: ./index.js
@@ -61381,13 +61381,13 @@ process.noDeprecation = true;
 // errors that a retry can fix; anything else (bad certificate, wrong login) fails at once
 const RETRYABLE = new Set(['ECONNREFUSED', 'ETIMEDOUT', 'ECONNRESET', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH']);
 
-function inputs() {
+const inputs = () => {
   const names = ['protocol', 'host', 'port', 'topic', 'message', 'qos', 'retain', 'id', 'username', 'password',
     'timeout', 'version', 'maxRetries', 'ca', 'cert', 'key', 'servername', 'insecure', 'minVersion'];
   return Object.fromEntries(names.map((n) => [n, getInput(n)]));
-}
+};
 
-function run(cfg) {
+const run = (cfg) => {
   return new Promise((resolve, reject) => {
     const client = build.connect(cfg.url, cfg.options);
     let retries = 0;
@@ -61422,16 +61422,16 @@ function run(cfg) {
       if (retries > cfg.maxRetries) finish(new Error(`could not connect after ${cfg.maxRetries} retries`));
     });
   });
-}
+};
 
-async function main() {
+const main = async () => {
   const cfg = options_build(inputs(), () => external_node_crypto_.randomBytes(8).toString('hex'));
   cfg.secrets.forEach((s) => core_setSecret(s));
   cfg.warnings.forEach((w) => warning(w));
   info(`Connecting to ${cfg.url} as ${cfg.options.clientId} (protocol version ${cfg.options.protocolVersion})`);
   await run(cfg);
   info('Published');
-}
+};
 
 main().catch((err) => setFailed(err.message || String(err)));
 

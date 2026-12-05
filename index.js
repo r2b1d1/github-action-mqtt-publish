@@ -9,13 +9,13 @@ process.noDeprecation = true;
 // errors that a retry can fix; anything else (bad certificate, wrong login) fails at once
 const RETRYABLE = new Set(['ECONNREFUSED', 'ETIMEDOUT', 'ECONNRESET', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH']);
 
-function inputs() {
+const inputs = () => {
   const names = ['protocol', 'host', 'port', 'topic', 'message', 'qos', 'retain', 'id', 'username', 'password',
     'timeout', 'version', 'maxRetries', 'ca', 'cert', 'key', 'servername', 'insecure', 'minVersion'];
   return Object.fromEntries(names.map((n) => [n, core.getInput(n)]));
-}
+};
 
-function run(cfg) {
+const run = (cfg) => {
   return new Promise((resolve, reject) => {
     const client = mqtt.connect(cfg.url, cfg.options);
     let retries = 0;
@@ -50,15 +50,15 @@ function run(cfg) {
       if (retries > cfg.maxRetries) finish(new Error(`could not connect after ${cfg.maxRetries} retries`));
     });
   });
-}
+};
 
-async function main() {
+const main = async () => {
   const cfg = build(inputs(), () => crypto.randomBytes(8).toString('hex'));
   cfg.secrets.forEach((s) => core.setSecret(s));
   cfg.warnings.forEach((w) => core.warning(w));
   core.info(`Connecting to ${cfg.url} as ${cfg.options.clientId} (protocol version ${cfg.options.protocolVersion})`);
   await run(cfg);
   core.info('Published');
-}
+};
 
 main().catch((err) => core.setFailed(err.message || String(err)));

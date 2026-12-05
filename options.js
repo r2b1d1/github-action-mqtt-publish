@@ -15,24 +15,24 @@ const SCHEMES = {
 
 const MAX_MESSAGE = 256 * 1024;
 
-function int(name, value, fallback, min, max) {
+const int = (name, value, fallback, min, max) => {
   if (value === '' || value === undefined) return fallback;
   if (!/^\d+$/.test(value)) throw new Error(`${name} must be a whole number, got "${value}"`);
   const n = Number(value);
   if (n < min || n > max) throw new Error(`${name} must be between ${min} and ${max}, got ${n}`);
   return n;
-}
+};
 
-function bool(name, value, fallback) {
+const bool = (name, value, fallback) => {
   if (value === '' || value === undefined) return fallback;
   const v = value.toLowerCase();
   if (v === 'true') return true;
   if (v === 'false') return false;
   throw new Error(`${name} must be "true" or "false", got "${value}"`);
-}
+};
 
 // in: plain object of the action's inputs (all strings, '' when unset).
-export function build(inputs, randomId) {
+export const build = (inputs, randomId) => {
   const scheme = (inputs.protocol || 'mqtt').toLowerCase();
   const kind = SCHEMES[scheme];
   if (!kind) {
@@ -108,5 +108,5 @@ export function build(inputs, randomId) {
     secrets: [password, inputs.key].filter(Boolean),
     warnings,
   };
-}
+};
 
