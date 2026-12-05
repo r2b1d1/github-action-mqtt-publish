@@ -1,6 +1,6 @@
 {
   "name": "github-action-mqtt-publish",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "GitHub Action that publishes an MQTT message to an open or secured broker",
   "main": "index.js",
   "type": "module",

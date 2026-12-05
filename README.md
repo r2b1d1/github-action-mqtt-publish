@@ -8,7 +8,7 @@ Publish an MQTT message from a workflow, to an open broker or to a secured one
 Open broker (no encryption, no login):
 
 ```yaml
-- uses: r2b1d1/github-action-mqtt-publish@v2.0.0
+- uses: r2b1d1/github-action-mqtt-publish@v2.0.1
   with:
     host: broker.example.com
     topic: my/topic
@@ -18,7 +18,7 @@ Open broker (no encryption, no login):
 Secured broker: encrypted, with a login:
 
 ```yaml
-- uses: r2b1d1/github-action-mqtt-publish@v2.0.0
+- uses: r2b1d1/github-action-mqtt-publish@v2.0.1
   with:
     protocol: mqtts
     host: broker.example.com
@@ -32,7 +32,7 @@ Broker with a private CA and client certificates (mutual TLS). `ca`, `cert` and
 `key` are the PEM text of the files, stored as secrets:
 
 ```yaml
-- uses: r2b1d1/github-action-mqtt-publish@v2.0.0
+- uses: r2b1d1/github-action-mqtt-publish@v2.0.1
   with:
     protocol: mqtts
     host: broker.internal
