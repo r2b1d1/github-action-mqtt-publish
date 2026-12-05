@@ -43,12 +43,11 @@ test('rejects bad values', () => {
   }
 });
 
-test('a login is allowed over TLS and to a loopback broker, not in clear text to a remote one', () => {
+test('a login is allowed over TLS, never in clear text', () => {
   const c = mk({ protocol: 'mqtts', username: 'u', password: 'p' });
   assert.equal(c.options.username, 'u');
   assert.deepEqual(c.secrets, ['p']);
-  assert.doesNotThrow(() => mk({ host: 'localhost', username: 'u', password: 'p' }));
-  assert.doesNotThrow(() => mk({ host: '127.0.0.1', username: 'u', password: 'p' }));
+  assert.throws(() => mk({ host: 'localhost', username: 'u', password: 'p' }), /unencrypted/);
   assert.throws(() => mk({ username: 'u', password: 'p' }), /unencrypted/);
   assert.throws(() => mk({ protocol: 'ws', username: 'u' }), /unencrypted/);
   assert.throws(() => mk({ protocol: 'mqtts', password: 'p' }), /without a username/);

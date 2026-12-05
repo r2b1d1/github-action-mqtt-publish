@@ -61289,10 +61289,6 @@ function bool(name, value, fallback) {
   throw new Error(`${name} must be "true" or "false", got "${value}"`);
 }
 
-function isLoopback(host) {
-  return host === 'localhost' || host === '::1' || host === '[::1]' || /^127\./.test(host);
-}
-
 // in: plain object of the action's inputs (all strings, '' when unset).
 function options_build(inputs, randomId) {
   const scheme = (inputs.protocol || 'mqtt').toLowerCase();
@@ -61322,10 +61318,10 @@ function options_build(inputs, randomId) {
   }
   if (!!inputs.cert !== !!inputs.key) throw new Error('cert and key must be given together');
 
-  // a login must not travel in clear text to a remote broker
+  // a login must not travel in clear text
   const warnings = [];
   if (!kind.secure) {
-    if (username && !isLoopback(host)) {
+    if (username) {
       throw new Error(`username would be sent unencrypted to ${host}; use protocol mqtts (or wss)`);
     }
     warnings.push(`the connection to ${host}:${port} is not encrypted`);

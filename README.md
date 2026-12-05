@@ -54,7 +54,7 @@ Broker with a private CA and client certificates (mutual TLS). `ca`, `cert` and
 | `message` (required) | Message text, up to 256 KiB. |
 | `protocol` | `mqtt`, `tcp`, `ws` are not encrypted; `mqtts`, `ssl`, `tls`, `wss` are. Default `mqtt`. |
 | `port` | Default 1883, or 8883 for `mqtts`/`ssl`/`tls`, 80 for `ws`, 443 for `wss`. |
-| `username`, `password` | Broker login. Pass the password from a secret. A login is refused over an unencrypted connection to anything but a loopback address. |
+| `username`, `password` | Broker login. Pass the password from a secret. A login is refused over an unencrypted connection. |
 | `ca` | Extra CA certificate(s), PEM text, for a broker signed by a private CA. Added to the system CAs. |
 | `cert`, `key` | Client certificate and key, PEM text, for mutual TLS. Both are needed. |
 | `servername` | Name to check the broker's certificate against, if it is not `host`. |
@@ -82,8 +82,7 @@ fail at once; only network errors (connection refused, timeout) are retried.
 - `protocol` and `port` are optional now (defaults `mqtt` and 1883).
 - `retain: 'false'`, `qos` and the other numbers are read properly. Before, any
   non-empty `retain` value counted as true.
-- A `username` over `mqtt://`, `tcp://` or `ws://` to a remote broker is now an
-  error. Switch to `mqtts`.
+- A `username` over `mqtt://`, `tcp://` or `ws://` is now an error. Switch to `mqtts`.
 - The action runs on Node 24.
 
 ## Development

@@ -29,7 +29,7 @@ inputs:
     description: 'Client id, random by default'
     required: false
   username:
-    description: 'Username required by the broker. Refused over an unencrypted connection to a remote broker'
+    description: 'Username required by the broker. Refused over an unencrypted connection'
     required: false
   password:
     description: 'Password for the username. Pass it from a secret'
