@@ -1,62 +1,64 @@
-const core = require('@actions/core');
-const mqtt = require('mqtt');
+import crypto from 'node:crypto';
+import * as core from '@actions/core';
+import mqtt from 'mqtt';
+import { build } from './options.js';
 
-const protocol = core.getInput('protocol');
-const host = core.getInput('host');
-const port = core.getInput('port');
-const topic = core.getInput('topic');
-const message = core.getInput('message');
-const qos = core.getInput('qos') || 0;
-const retain = core.getInput('retain') || false;
-const id = core.getInput('id') || `gha_${Math.random().toString(16).slice(3)}`;
-const user = core.getInput('username');
-const passwd = core.getInput('password');
-const timeout = core.getInput('timeout') || 4000;
-const version = core.getInput('version') || 5;
-const maxRetries = core.getInput('maxRetries') || 5;
+// mqtt.js still calls url.parse(); the warning is noise in a workflow log
+process.noDeprecation = true;
 
-let count = 0;
+// errors that a retry can fix; anything else (bad certificate, wrong login) fails at once
+const RETRYABLE = new Set(['ECONNREFUSED', 'ETIMEDOUT', 'ECONNRESET', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH']);
 
-const url = `${protocol}://${host}:${port}`;
-const options = {
-  clientId: id,
-  clean: true,
-  username: user,
-  password: passwd,
-  connectTimeout: timeout,
-  protocolVersion: version,
-};
-
-core.info(`🔗 Connecting to ${url}`);
-core.info(`🆔 id: ${id}`);
-core.info(`⏱️ timeout: ${timeout}`);
-core.info(`🌐 protocol version: ${version}`);
-core.info(`🔄 maxRetries: ${maxRetries}`);
-
-const client = mqtt.connect(url, options);
-
-try {
-  client.on('connect', () => {
-    core.info(`🚀 Publising ${message} to ${topic} with qos: ${qos} and retain: ${retain}`);
-    client.publish(topic, message, { qos, retain }, (error) => {
-      if (error) {
-        throw new Error(error.message);
-      }
-    });
-    client.end();
-  });
-
-  client.on('error', (error) => {
-    throw new Error(error.message);
-  });
-
-  client.on('reconnect', () => {
-    if (count === maxRetries) {
-      throw new Error(`Failed after ${maxRetries}`);
-    }
-    count += 1;
-  });
-} catch (error) {
-  client.end();
-  core.setFailed(error.message);
+function inputs() {
+  const names = ['protocol', 'host', 'port', 'topic', 'message', 'qos', 'retain', 'id', 'username', 'password',
+    'timeout', 'version', 'maxRetries', 'ca', 'cert', 'key', 'servername', 'insecure', 'minVersion'];
+  return Object.fromEntries(names.map((n) => [n, core.getInput(n)]));
 }
+
+function run(cfg) {
+  return new Promise((resolve, reject) => {
+    const client = mqtt.connect(cfg.url, cfg.options);
+    let retries = 0;
+    let done = false;
+    const finish = (err) => {
+      if (done) return;
+      done = true;
+      client.end(true, () => (err ? reject(err) : resolve()));
+    };
+
+    client.on('connect', () => {
+      core.info(`Publishing ${cfg.message.length} characters to ${cfg.topic} (qos ${cfg.publish.qos}, retain ${cfg.publish.retain})`);
+      client.publish(cfg.topic, cfg.message, cfg.publish, (err) => {
+        if (err) return finish(err);
+        // end gracefully so a qos 1 or 2 message is acknowledged first
+        done = true;
+        client.end(false, () => resolve());
+      });
+    });
+
+    client.on('error', (err) => {
+      const code = err.code;
+      if (RETRYABLE.has(code)) {
+        core.warning(`${err.message} (will retry)`);
+        return;
+      }
+      finish(err);
+    });
+
+    client.on('reconnect', () => {
+      retries += 1;
+      if (retries > cfg.maxRetries) finish(new Error(`could not connect after ${cfg.maxRetries} retries`));
+    });
+  });
+}
+
+async function main() {
+  const cfg = build(inputs(), () => crypto.randomBytes(8).toString('hex'));
+  cfg.secrets.forEach((s) => core.setSecret(s));
+  cfg.warnings.forEach((w) => core.warning(w));
+  core.info(`Connecting to ${cfg.url} as ${cfg.options.clientId} (protocol version ${cfg.options.protocolVersion})`);
+  await run(cfg);
+  core.info('Published');
+}
+
+main().catch((err) => core.setFailed(err.message || String(err)));

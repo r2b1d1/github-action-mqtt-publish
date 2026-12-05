@@ -1,45 +1,66 @@
 name: 'Github Action MQTT Publish'
-description: 'Publish a MQTT message'
+description: 'Publish a MQTT message to an open or a secured (TLS, login, client certificate) broker'
 branding:
   icon: message-circle
   color: green
 inputs:
   protocol:
-    required: true
+    description: 'mqtt, tcp or ws (not encrypted); mqtts, ssl, tls or wss (encrypted). Defaults to mqtt'
+    required: false
   host:
-    description: 'MQTT broker url or ip address'
+    description: 'MQTT broker host name or ip address'
     required: true
   port:
-    description: 'MQTT broker port'
-    required: true
+    description: 'MQTT broker port. Defaults to 1883 (8883 for encrypted protocols)'
+    required: false
   topic:
+    description: 'Topic to publish to'
     required: true
   message:
+    description: 'Message to publish'
     required: true
   qos:
-    description: 'Quality of service, defaults to 0'
+    description: 'Quality of service 0, 1 or 2, defaults to 0'
     required: false
   retain:
-    description: 'Tell the broker to retain the message, defaults to false'
+    description: 'Tell the broker to retain the message, true or false, defaults to false'
     required: false
   id:
-    description: 'Client id'
+    description: 'Client id, random by default'
     required: false
   username:
-    description: 'Username required by the broker'
+    description: 'Username required by the broker. Refused over an unencrypted connection to a remote broker'
     required: false
   password:
-    description: 'Password required by the broker'
+    description: 'Password for the username. Pass it from a secret'
+    required: false
+  ca:
+    description: 'Extra CA certificate(s) to trust, as PEM text, for a broker signed by a private CA. Added to the system CAs'
+    required: false
+  cert:
+    description: 'Client certificate as PEM text, for brokers that require mutual TLS. Needs key'
+    required: false
+  key:
+    description: 'Client private key as PEM text. Pass it from a secret'
+    required: false
+  servername:
+    description: "Name to check the broker's certificate against, if it is not the host"
+    required: false
+  minVersion:
+    description: "Lowest TLS version, '1.2' (default) or '1.3'"
+    required: false
+  insecure:
+    description: "Set to true to skip checking the broker's certificate. Testing only"
     required: false
   timeout:
-    description: 'MQTT connection timeout, defaults to 4000ms'
+    description: 'MQTT connection timeout in ms, defaults to 4000'
     required: false
   version:
-    description: 'MQTT protocol version, 3, 4 or 5, defaults to 5'
+    description: 'MQTT protocol version, 3 (3.1), 4 (3.1.1) or 5, defaults to 5'
     required: false
   maxRetries:
-    description: 'Maximum reconnect retries before stopping the client'
+    description: 'Reconnect attempts after a network failure before giving up, defaults to 5'
     required: false
 runs:
-  using: 'node20'
+  using: 'node24'
   main: 'dist/index.js'
