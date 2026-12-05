@@ -1,9 +1,7 @@
 # Github Action MQTT Publish
 
 Publish an MQTT message from a workflow, to an open broker or to a secured one
-(TLS, username and password, client certificate). It works with the
-[`artpd`](https://github.com/r2b1d1/artp) daemon: publish `{"repo":"owner/name"}`
-and the daemon loads that repository's latest release into Docker.
+(TLS, username and password, client certificate).
 
 ## Usage
 
@@ -13,8 +11,8 @@ Open broker (no encryption, no login):
 - uses: r2b1d1/github-action-mqtt-publish@v2.0.0
   with:
     host: broker.example.com
-    topic: artp
-    message: '{"repo":"owner/name"}'
+    topic: my/topic
+    message: 'deployed ${{ github.sha }}'
 ```
 
 Secured broker: encrypted, with a login:
@@ -24,9 +22,9 @@ Secured broker: encrypted, with a login:
   with:
     protocol: mqtts
     host: broker.example.com
-    topic: artp
-    message: '{"repo":"owner/name"}'
-    username: artp
+    topic: my/topic
+    message: 'deployed ${{ github.sha }}'
+    username: publisher
     password: ${{ secrets.MQTT_PASSWORD }}
 ```
 
@@ -38,8 +36,8 @@ Broker with a private CA and client certificates (mutual TLS). `ca`, `cert` and
   with:
     protocol: mqtts
     host: broker.internal
-    topic: artp
-    message: '{"repo":"owner/name"}'
+    topic: my/topic
+    message: 'deployed ${{ github.sha }}'
     ca: ${{ secrets.MQTT_CA }}
     cert: ${{ secrets.MQTT_CLIENT_CERT }}
     key: ${{ secrets.MQTT_CLIENT_KEY }}

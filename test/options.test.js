@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from '../options.js';
 
-const base = { host: 'broker.example.com', topic: 'artp', message: '{"repo":"a/b"}' };
+const base = { host: 'broker.example.com', topic: 'my/topic', message: 'hello' };
 const mk = (over = {}) => build({ ...base, ...over }, () => 'abc');
 
 test('defaults to an open mqtt connection on 1883', () => {

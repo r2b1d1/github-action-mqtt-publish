@@ -88,7 +88,7 @@ export function build(inputs, randomId) {
     options.minVersion = inputs.minVersion === '1.3' ? 'TLSv1.3' : 'TLSv1.2';
     options.rejectUnauthorized = !bool('insecure', inputs.insecure, false);
     if (!options.rejectUnauthorized) warnings.push("insecure is on: the broker's identity is NOT verified");
-    // like artpd, trust the system CAs plus the one given, instead of only it
+    // trust the system CAs plus the one given, instead of only it
     if (inputs.ca) options.ca = [...tls.rootCertificates, inputs.ca];
     if (inputs.cert) {
       options.cert = inputs.cert;
